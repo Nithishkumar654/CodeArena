@@ -2,14 +2,14 @@ package com.dev.codearena.models;
 
 import com.dev.codearena.models.enums.UserRole;
 import jakarta.persistence.*;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
 @Entity
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table (name = "users")
 public class User extends BaseClass {
     @Column(nullable = false, length = 100)

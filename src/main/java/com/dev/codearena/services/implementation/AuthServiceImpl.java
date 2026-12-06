@@ -1,15 +1,20 @@
 package com.dev.codearena.services.implementation;
 
+import com.dev.codearena.config.JwtProperties;
 import com.dev.codearena.dto.auth.LoginRequest;
+import com.dev.codearena.dto.auth.LoginResponse;
 import com.dev.codearena.dto.auth.RegisterRequest;
 import com.dev.codearena.dto.auth.RegisterResponse;
 import com.dev.codearena.exceptions.InvalidRequestException;
+import com.dev.codearena.mappers.UserMapper;
 import com.dev.codearena.models.User;
+import com.dev.codearena.security.JwtService;
 import com.dev.codearena.services.AuthService;
 import com.dev.codearena.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +28,8 @@ public class AuthServiceImpl implements AuthService {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+    private final JwtProperties jwtProperties;
 
     @Override
     public RegisterResponse register(RegisterRequest request) {
@@ -39,26 +46,23 @@ public class AuthServiceImpl implements AuthService {
 
         User user = userService.createUser(name, username, email, passwordHash);
 
-        return new RegisterResponse(
-                user.getId(),
-                user.getName(),
-                user.getUsername(),
-                user.getEmail(),
-                user.getRole(),
-                user.getCreatedAt()
-        );
+        return UserMapper.toRegisterReponse(user);
     }
 
     @Override
-    public void login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request) {
         if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new InvalidRequestException("Password must not exceed 72 bytes");
         }
-        authenticationManager.authenticate(
+        Authentication authentication = authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(
                         request.username(),
                         request.password()
                 )
         );
+        String accessToken = jwtService.generateToken(authentication);
+
+        return new LoginResponse(
+                accessToken, "Bearer", jwtProperties.expiration().toSeconds());
     }
 }
