@@ -33,7 +33,7 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
         ) FROM Submission s
         WHERE s.user.id = :userId
         AND s.problem.id = :problemId
-        AND s.id < cursorId
+        AND s.id < :cursorId
         ORDER BY s.id DESC   
     """)
     Slice<SubmissionSummary> findSubmissionDetails(

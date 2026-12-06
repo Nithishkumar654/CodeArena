@@ -25,12 +25,13 @@ class UserRepositoryTest {
     // Arrange -> Act -> Assert
     @Test
     void shouldFindUserByUsername () {
-        User user = new User();
-        user.setName("Test User");
-        user.setUsername("testuser");
-        user.setEmail("test@example.com");
-        user.setPasswordHash("dummy_hash");
-        user.setRole(UserRole.USER);
+        User user = User.builder()
+                .name("Test User")
+                .username("testuser")
+                .email("test@example.com")
+                .passwordHash("dummy_hash")
+                .role(UserRole.USER)
+                .build();
 
         entityManager.clear();
 

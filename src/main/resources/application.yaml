@@ -18,3 +18,9 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: code-arena
+    audience: code-arena-api
+    expiration: 30m
