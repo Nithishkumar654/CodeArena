@@ -1,0 +1,40 @@
+package com.dev.codearena.models;
+
+import com.dev.codearena.models.enums.Verdict;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+@Entity
+@Getter
+@Setter
+@Table (name = "testcase_results", uniqueConstraints = {
+        @UniqueConstraint(
+                name = "uk_submission_testcase",
+                columnNames = {
+                        "submission_id", "testcase_id"
+                }
+        )
+})
+public class TestCaseResult extends BaseClass {
+    @ManyToOne (fetch = FetchType.LAZY, optional = false)
+    @JoinColumn (name = "submission_id", nullable = false)
+    private Submission submission;
+
+    @ManyToOne (fetch = FetchType.LAZY, optional = false)
+    @JoinColumn (name = "testcase_id", nullable = false)
+    private TestCase testCase;
+
+    @Column (name = "actual_output", columnDefinition = "TEXT")
+    private String actualOutput;
+
+    @Enumerated (value = EnumType.STRING)
+    @Column (nullable = false)
+    private Verdict verdict;
+
+    @Column (name = "execution_time_ms")
+    private Long executionTimeMs;
+    @Column (name = "memory_usage_bytes")
+    private Long memoryUsageBytes;
+    private String stderr;
+}
