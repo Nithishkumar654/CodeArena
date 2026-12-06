@@ -11,7 +11,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @Table (name = "outbox_events")
-public class OutboxEvent extends  BaseClass {
+public class OutboxEvent extends BaseClass {
     @Column (name = "submission_id", nullable = false)
     private Long submissionId;
     @Column (nullable = false, columnDefinition = "TEXT")
