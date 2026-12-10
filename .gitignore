@@ -1,5 +1,6 @@
 HELP.md
 .env
+AGENTS.md
 
 target/
 .mvn/wrapper/maven-wrapper.jar

@@ -8,12 +8,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 /*
 *
 * Difference between Page<>, Slice<>, List<>
 Feature	           Page<T>	Slice<T>	List<T>
 Retrieved records	Yes	      Yes	     Yes
-Supports Pageable	Yes	      Yes	     Yes
+Supports Pageable	Yes	      Yes	     Yes.0
 Total record count	Yes	      No         No
 Total page count	Yes	      No      	 No
 hasNext()	        Yes       Yes        No
@@ -42,6 +44,8 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
             @Param("cursorId") Long cursorId,
             Pageable pageable);
 
+    Optional<Submission> findSubmissionByUser_UsernameAndId(String name, Long id);
+    
     // User submissions
     Slice<Submission> findByUser_IdOrderByIdDesc(
             Long userId, Pageable pageable);

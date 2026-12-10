@@ -4,8 +4,7 @@ import com.dev.codearena.models.enums.Language;
 import com.dev.codearena.models.enums.SubmissionStatus;
 import com.dev.codearena.models.enums.Verdict;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -14,6 +13,9 @@ import java.util.List;
 @Entity
 @Getter
 @Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
 @Table (name = "submissions")
 public class Submission extends BaseClass {
     @ManyToOne (fetch = FetchType.LAZY, optional = false)
@@ -36,6 +38,7 @@ public class Submission extends BaseClass {
 
     @Enumerated(value = EnumType.STRING)
     @Column (nullable = false)
+    @Builder.Default
     private SubmissionStatus status = SubmissionStatus.QUEUED;
 
     @Enumerated(value = EnumType.STRING)

@@ -2,8 +2,7 @@ package com.dev.codearena.models;
 
 import com.dev.codearena.models.enums.Difficulty;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +10,9 @@ import java.util.List;
 @Getter
 @Setter
 @Entity
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table (name = "problems")
 public class Problem extends BaseClass {
     @Column (nullable = false, unique = true)

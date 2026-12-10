@@ -21,7 +21,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user;
         try {
-            user = userService.getUserByUsername(username);
+            user = userService.findUserByUsername(username);
         } catch (ResourceNotFoundException e) {
             throw new UsernameNotFoundException("User not found", e);
         }

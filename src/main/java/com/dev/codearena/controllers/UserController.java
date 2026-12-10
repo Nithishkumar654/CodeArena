@@ -5,7 +5,6 @@ import com.dev.codearena.mappers.UserMapper;
 import com.dev.codearena.models.User;
 import com.dev.codearena.services.UserService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,7 +18,7 @@ public class UserController {
 
     @GetMapping("/me")
     public UserResponse getCurrentUser(Authentication authentication) {
-        User user = userService.getUserByUsername(authentication.getName());
+        User user = userService.findUserByUsername(authentication.getName());
         return UserMapper.toUserResponse(user);
     }
 }
