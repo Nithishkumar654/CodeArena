@@ -24,3 +24,6 @@ jwt:
   issuer: code-arena
   audience: code-arena-api
   expiration: 30m
+
+piston:
+  base-url: "${PISTON_BASE_URL:http://localhost:2000}"
