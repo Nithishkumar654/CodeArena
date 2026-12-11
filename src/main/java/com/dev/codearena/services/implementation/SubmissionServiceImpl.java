@@ -4,17 +4,16 @@ import com.dev.codearena.dto.submission.SubmissionResponse;
 import com.dev.codearena.dto.submission.SubmissionResponseSlice;
 import com.dev.codearena.exceptions.InvalidRequestException;
 import com.dev.codearena.exceptions.ResourceNotFoundException;
+import com.dev.codearena.judging.JudgeResult;
 import com.dev.codearena.judging.JudgingService;
 import com.dev.codearena.mappers.SubmissionMapper;
-import com.dev.codearena.models.Problem;
-import com.dev.codearena.models.Submission;
-import com.dev.codearena.models.TestCase;
-import com.dev.codearena.models.User;
+import com.dev.codearena.models.*;
 import com.dev.codearena.models.enums.Language;
 import com.dev.codearena.models.enums.SubmissionStatus;
 import com.dev.codearena.models.enums.Verdict;
 import com.dev.codearena.repositories.SubmissionRepository;
 import com.dev.codearena.repositories.TestCaseRepository;
+import com.dev.codearena.repositories.TestCaseResultRepository;
 import com.dev.codearena.services.ProblemService;
 import com.dev.codearena.services.SubmissionService;
 import com.dev.codearena.services.UserService;
@@ -24,6 +23,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClientException;
 
 import java.time.Instant;
@@ -40,6 +40,8 @@ public class SubmissionServiceImpl implements SubmissionService {
     private final SubmissionRepository submissionRepository;
     private final TestCaseRepository testCaseRepository;
     private final JudgingService judgingService;
+    private final TestCaseResultRepository testCaseResultRepository;
+    private final TransactionTemplate transactionTemplate;
 
     @Override
     public Submission createSubmission(String username,
@@ -68,21 +70,36 @@ public class SubmissionServiceImpl implements SubmissionService {
                                           .totalTestCases(1)
                                           .build();
 
-        submission = submissionRepository.save(submission);
+        Submission saved = submissionRepository.save(submission);
+        TestCase testCase = testCases.getFirst();
+        JudgeResult result;
         try {
-            Verdict verdict = judgingService.judgeTestCase(submission, testCases.getFirst()).verdict();
-            submission.setVerdict(verdict);
-            submission.setPassedTestCases(verdict == Verdict.ACCEPTED ? 1 : 0);
-            submission.setStatus(SubmissionStatus.COMPLETED);
+            result = judgingService.judgeTestCase(saved, testCase);
         } catch (RestClientException | IllegalStateException e) {
             log.warn("Piston execution failed for submission {} ({})",
-                    submission.getId(), e.getClass().getSimpleName());
-            submission.setStatus(SubmissionStatus.FAILED);
+                    saved.getId(), e.getClass().getSimpleName());
+            saved.setStatus(SubmissionStatus.FAILED);
 //            throw new RuntimeException("Something went wrong.");
-            submission.setFailureReason("Piston did not return execution result");
+            saved.setFailureReason("Piston did not return execution result");
+            saved.setCompletedAt(Instant.now());
+            return submissionRepository.save(saved);
         }
-        submission.setCompletedAt(Instant.now());
-        return submissionRepository.save(submission);
+
+        return transactionTemplate.execute(status -> {
+            var testCaseResult = new TestCaseResult();
+            testCaseResult.setSubmission(saved);
+            testCaseResult.setTestCase(testCase);
+            testCaseResult.setVerdict(result.verdict());
+            testCaseResult.setActualOutput(result.actualOutput());
+            testCaseResult.setStderr(result.stderr());
+            testCaseResultRepository.save(testCaseResult);
+
+            saved.setVerdict(result.verdict());
+            saved.setPassedTestCases(result.verdict() == Verdict.ACCEPTED ? 1 : 0);
+            saved.setStatus(SubmissionStatus.COMPLETED);
+            saved.setCompletedAt(Instant.now());
+            return submissionRepository.save(saved);
+        });
     }
 
     @Override
