@@ -2,13 +2,19 @@ package com.dev.codearena.services.implementation;
 
 import com.dev.codearena.dto.submission.SubmissionResponse;
 import com.dev.codearena.dto.submission.SubmissionResponseSlice;
+import com.dev.codearena.exceptions.InvalidRequestException;
 import com.dev.codearena.exceptions.ResourceNotFoundException;
+import com.dev.codearena.judging.JudgingService;
 import com.dev.codearena.mappers.SubmissionMapper;
 import com.dev.codearena.models.Problem;
 import com.dev.codearena.models.Submission;
+import com.dev.codearena.models.TestCase;
 import com.dev.codearena.models.User;
 import com.dev.codearena.models.enums.Language;
+import com.dev.codearena.models.enums.SubmissionStatus;
+import com.dev.codearena.models.enums.Verdict;
 import com.dev.codearena.repositories.SubmissionRepository;
+import com.dev.codearena.repositories.TestCaseRepository;
 import com.dev.codearena.services.ProblemService;
 import com.dev.codearena.services.SubmissionService;
 import com.dev.codearena.services.UserService;
@@ -18,7 +24,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,6 +38,8 @@ public class SubmissionServiceImpl implements SubmissionService {
     private final UserService userService;
     private final ProblemService problemService;
     private final SubmissionRepository submissionRepository;
+    private final TestCaseRepository testCaseRepository;
+    private final JudgingService judgingService;
 
     @Override
     public Submission createSubmission(String username,
@@ -39,19 +49,40 @@ public class SubmissionServiceImpl implements SubmissionService {
         User user = userService.findUserByUsername(username);
         Problem problem = problemService.findBySlug(slug);
 
-        Submission submission = Submission.builder()
-                         .user(user)
-                         .problem(problem)
-                         .sourceCode(sourceCode)
-                         .language(language)
-                         .build();
+        if (language != Language.PYTHON)
+            throw new InvalidRequestException("Judger currently supports PYTHON only");
 
+        List<TestCase> testCases = testCaseRepository.findByProblem_IdOrderBySeqNumberAsc(problem.getId());
+
+        if (testCases.size() != 1)
+            throw new InvalidRequestException(
+                    "This problem must have exactly one test case for judging");
+
+        Submission submission = Submission.builder()
+                                          .user(user)
+                                          .problem(problem)
+                                          .sourceCode(sourceCode)
+                                          .language(language)
+                                          .status(SubmissionStatus.RUNNING)
+                                          .startedAt(Instant.now())
+                                          .totalTestCases(1)
+                                          .build();
+
+        submission = submissionRepository.save(submission);
         try {
-            return submissionRepository.save(submission);
-        } catch (DataIntegrityViolationException e) {
-            log.error(e.getMessage());
-            throw new RuntimeException("Something went wrong..");
+            Verdict verdict = judgingService.judgeTestCase(submission, testCases.getFirst()).verdict();
+            submission.setVerdict(verdict);
+            submission.setPassedTestCases(verdict == Verdict.ACCEPTED ? 1 : 0);
+            submission.setStatus(SubmissionStatus.COMPLETED);
+        } catch (RestClientException | IllegalStateException e) {
+            log.warn("Piston execution failed for submission {} ({})",
+                    submission.getId(), e.getClass().getSimpleName());
+            submission.setStatus(SubmissionStatus.FAILED);
+//            throw new RuntimeException("Something went wrong.");
+            submission.setFailureReason("Piston did not return execution result");
         }
+        submission.setCompletedAt(Instant.now());
+        return submissionRepository.save(submission);
     }
 
     @Override
@@ -85,8 +116,10 @@ public class SubmissionServiceImpl implements SubmissionService {
     }
 
     @Override
-    public Submission getSubmissionByUser_UsernameAndId(String username, Long id) {
-        return submissionRepository.findSubmissionByUser_UsernameAndId(username, id)
+    public Submission getSubmissionByUser_UsernameAndId(String username,
+                                                        Long id) {
+        return submissionRepository.findSubmissionByUser_UsernameAndId(username,
+                                           id)
                                    .orElseThrow(() -> new ResourceNotFoundException("Submission not found.."));
     }
 }
