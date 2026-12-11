@@ -1,8 +1,7 @@
 package com.dev.codearena.models;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Table (name = "testcases", uniqueConstraints = {
@@ -13,6 +12,9 @@ import lombok.Setter;
 })
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class TestCase extends BaseClass {
     @Column (name = "seq_number", nullable = false)
     private Integer seqNumber;
