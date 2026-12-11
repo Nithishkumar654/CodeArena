@@ -154,4 +154,9 @@ public class SubmissionServiceImpl implements SubmissionService {
                                            id)
                                    .orElseThrow(() -> new ResourceNotFoundException("Submission not found.."));
     }
+
+    @Override
+    public boolean existsById(Long id) {
+        return submissionRepository.existsById(id);
+    }
 }
