@@ -17,6 +17,7 @@ import com.dev.codearena.repositories.TestCaseResultRepository;
 import com.dev.codearena.services.ProblemService;
 import com.dev.codearena.services.SubmissionService;
 import com.dev.codearena.services.UserService;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -56,9 +57,9 @@ public class SubmissionServiceImpl implements SubmissionService {
 
         List<TestCase> testCases = testCaseRepository.findByProblem_IdOrderBySeqNumberAsc(problem.getId());
 
-        if (testCases.size() != 1)
+        if (testCases.isEmpty())
             throw new InvalidRequestException(
-                    "This problem must have exactly one test case for judging");
+                    "This problem must have at least one test case for judging");
 
         Submission submission = Submission.builder()
                                           .user(user)
@@ -67,17 +68,30 @@ public class SubmissionServiceImpl implements SubmissionService {
                                           .language(language)
                                           .status(SubmissionStatus.RUNNING)
                                           .startedAt(Instant.now())
-                                          .totalTestCases(1)
+                                          .totalTestCases(testCases.size())
                                           .build();
 
         Submission saved = submissionRepository.save(submission);
-        TestCase testCase = testCases.getFirst();
-        JudgeResult result;
+        List<TestCaseResult> testCaseResults = new ArrayList<>();
+
         try {
-            result = judgingService.judgeTestCase(saved, testCase);
+            for (var testCase : testCases) {
+                JudgeResult result = judgingService.judgeTestCase(saved,
+                        testCase);
+                var testCaseResult = TestCaseResult.builder()
+                                                   .submission(saved)
+                                                   .testCase(testCase)
+                                                   .verdict(result.verdict())
+                                                   .actualOutput(result.actualOutput())
+                                                   .stderr(result.stderr())
+                                                   .build();
+                testCaseResults.add(testCaseResult);
+            }
         } catch (RestClientException | IllegalStateException e) {
             log.warn("Piston execution failed for submission {} ({})",
-                    saved.getId(), e.getClass().getSimpleName());
+                    saved.getId(),
+                    e.getClass()
+                     .getSimpleName());
             saved.setStatus(SubmissionStatus.FAILED);
 //            throw new RuntimeException("Something went wrong.");
             saved.setFailureReason("Piston did not return execution result");
@@ -86,16 +100,17 @@ public class SubmissionServiceImpl implements SubmissionService {
         }
 
         return transactionTemplate.execute(status -> {
-            var testCaseResult = new TestCaseResult();
-            testCaseResult.setSubmission(saved);
-            testCaseResult.setTestCase(testCase);
-            testCaseResult.setVerdict(result.verdict());
-            testCaseResult.setActualOutput(result.actualOutput());
-            testCaseResult.setStderr(result.stderr());
-            testCaseResultRepository.save(testCaseResult);
-
-            saved.setVerdict(result.verdict());
-            saved.setPassedTestCases(result.verdict() == Verdict.ACCEPTED ? 1 : 0);
+            int passed = (int) testCaseResults.stream()
+                                              .filter(row -> row.getVerdict() == Verdict.ACCEPTED)
+                                              .count();
+            Verdict verdict = testCaseResults.stream()
+                                             .map(TestCaseResult::getVerdict)
+                                             .filter(verd -> verd != Verdict.ACCEPTED)
+                                             .findFirst()
+                                             .orElse(Verdict.ACCEPTED);
+            testCaseResultRepository.saveAll(testCaseResults);
+            saved.setVerdict(verdict);
+            saved.setPassedTestCases(passed);
             saved.setStatus(SubmissionStatus.COMPLETED);
             saved.setCompletedAt(Instant.now());
             return submissionRepository.save(saved);

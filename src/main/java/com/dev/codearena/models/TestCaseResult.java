@@ -2,8 +2,7 @@ package com.dev.codearena.models;
 
 import com.dev.codearena.models.enums.Verdict;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Entity
 @Getter
@@ -16,6 +15,9 @@ import lombok.Setter;
                 }
         )
 })
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class TestCaseResult extends BaseClass {
     @ManyToOne (fetch = FetchType.LAZY, optional = false)
     @JoinColumn (name = "submission_id", nullable = false)
