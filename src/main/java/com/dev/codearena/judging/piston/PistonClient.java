@@ -34,7 +34,7 @@ public class PistonClient {
                                                    .retrieve()
                                                    .body(PistonExecuteResponse.class);
 
-        if (response == null || response.run() == null)
+        if (response == null || (response.run() == null && response.compile() == null))
             throw new IllegalStateException("No response from server");
         return response;
     }

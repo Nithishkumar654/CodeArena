@@ -1,4 +1,9 @@
 package com.dev.codearena.judging;
 
-public record LanguageSpec() {
+public record LanguageSpec(
+        String runtimeLanguage,
+        String runtimeVersion,
+        String fileName,
+        boolean compiled
+) {
 }

@@ -1,12 +1,12 @@
 package com.dev.codearena.services.implementation;
 
-import com.dev.codearena.dto.submission.SubmissionResponse;
-import com.dev.codearena.dto.submission.SubmissionResponseSlice;
+import com.dev.codearena.dto.SubmissionSummary;
+import com.dev.codearena.dto.submission.SubmissionSummarySlice;
 import com.dev.codearena.exceptions.InvalidRequestException;
 import com.dev.codearena.exceptions.ResourceNotFoundException;
 import com.dev.codearena.judging.JudgeResult;
 import com.dev.codearena.judging.JudgingService;
-import com.dev.codearena.mappers.SubmissionMapper;
+import com.dev.codearena.judging.LanguageRegistry;
 import com.dev.codearena.models.*;
 import com.dev.codearena.models.enums.Language;
 import com.dev.codearena.models.enums.SubmissionStatus;
@@ -17,11 +17,9 @@ import com.dev.codearena.repositories.TestCaseResultRepository;
 import com.dev.codearena.services.ProblemService;
 import com.dev.codearena.services.SubmissionService;
 import com.dev.codearena.services.UserService;
-import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -43,6 +41,7 @@ public class SubmissionServiceImpl implements SubmissionService {
     private final JudgingService judgingService;
     private final TestCaseResultRepository testCaseResultRepository;
     private final TransactionTemplate transactionTemplate;
+    private final LanguageRegistry languageRegistry;
 
     @Override
     public Submission createSubmission(String username,
@@ -52,8 +51,7 @@ public class SubmissionServiceImpl implements SubmissionService {
         User user = userService.findUserByUsername(username);
         Problem problem = problemService.findBySlug(slug);
 
-        if (language != Language.PYTHON)
-            throw new InvalidRequestException("Judger currently supports PYTHON only");
+        languageRegistry.getRequired(language);
 
         List<TestCase> testCases = testCaseRepository.findByProblem_IdOrderBySeqNumberAsc(problem.getId());
 
@@ -118,45 +116,35 @@ public class SubmissionServiceImpl implements SubmissionService {
     }
 
     @Override
-    public SubmissionResponseSlice getAllSubmissions(String username,
-                                                     Long cursorId,
-                                                     Integer size) {
+    public SubmissionSummarySlice getUserSubmissionSummaries(String username,
+                                                             Long cursorId,
+                                                             Integer size) {
 
-        Slice<Submission> submissions;
         Long userId = userService.findUserByUsername(username)
                                  .getId();
-        if (cursorId == null) {
-            submissions = submissionRepository.findByUser_IdOrderByIdDesc(userId,
-                    PageRequest.of(0,
-                            size));
-        } else {
-            submissions = submissionRepository.findByUser_IdAndIdLessThanOrderByIdDesc(userId,
-                    cursorId,
-                    PageRequest.of(0,
-                            size));
-        }
-        List<Submission> submissionList = submissions.getContent();
+        Pageable page = PaginationUtils.pageRequest(0, size);
+        Slice<SubmissionSummary> submissions = (cursorId == null)
+                ? submissionRepository.findUserSubmissionSummaries(userId,
+                page)
+                : submissionRepository.findUserSubmissionSummariesBefore(userId,
+                cursorId,
+                page);
+        List<SubmissionSummary> submissionList = submissions.getContent();
         Long nextCursorId = (!submissionList.isEmpty() && submissions.hasNext() ? submissionList.getLast()
-                                                                                                .getId() : null);
-        List<SubmissionResponse> submissionResponses = new ArrayList<>();
-        for (Submission submission : submissionList) {
-            submissionResponses.add(SubmissionMapper.toSubmissionResponse(submission));
-        }
-        return new SubmissionResponseSlice(submissionResponses,
+                                                                                                .id() : null);
+        return new SubmissionSummarySlice(submissionList,
                 nextCursorId,
                 submissions.hasNext());
     }
 
     @Override
-    public Submission getSubmissionByUser_UsernameAndId(String username,
-                                                        Long id) {
-        return submissionRepository.findSubmissionByUser_UsernameAndId(username,
-                                           id)
-                                   .orElseThrow(() -> new ResourceNotFoundException("Submission not found.."));
+    public boolean existsById(Long id) {
+        return submissionRepository.existsById(id);
     }
 
     @Override
-    public boolean existsById(Long id) {
-        return submissionRepository.existsById(id);
+    public Submission getSubmissionById(Long id) {
+        return submissionRepository.findById(id)
+                                   .orElseThrow(() -> new ResourceNotFoundException("Submission not found.."));
     }
 }

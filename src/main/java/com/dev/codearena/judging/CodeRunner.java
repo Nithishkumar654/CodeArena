@@ -1,4 +1,5 @@
 package com.dev.codearena.judging;
 
-public class CodeRunner {
+public interface CodeRunner {
+    ExecutionResult execute(ExecutionRequest request);
 }

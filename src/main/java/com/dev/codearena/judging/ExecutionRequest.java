@@ -1,4 +1,10 @@
 package com.dev.codearena.judging;
 
-public class ExecutionRequest {
-}
+public record ExecutionRequest(
+        String runtimeLanguage,
+        String runtimeVersion,
+        String fileName,
+        String sourceCode,
+        String stdin,
+        Integer runTimeoutMs
+) {}

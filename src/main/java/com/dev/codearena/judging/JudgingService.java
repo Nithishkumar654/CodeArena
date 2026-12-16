@@ -1,9 +1,6 @@
 package com.dev.codearena.judging;
 
 import com.dev.codearena.exceptions.InvalidRequestException;
-import com.dev.codearena.judging.piston.ExecutionJudge;
-import com.dev.codearena.judging.piston.PistonClient;
-import com.dev.codearena.judging.piston.PistonExecuteRequest;
 import com.dev.codearena.models.Submission;
 import com.dev.codearena.models.TestCase;
 import com.dev.codearena.models.enums.Language;
@@ -11,26 +8,29 @@ import com.dev.codearena.models.enums.Verdict;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Service
 @AllArgsConstructor
 public class JudgingService {
-    private final PistonClient pistonClient;
+    private final CodeRunner codeRunner;
+    private final LanguageRegistry registry;
 
-    public JudgeResult judgeTestCase(Submission submission, TestCase testcase) {
-        if (submission.getLanguage() != Language.PYTHON)
-            throw new InvalidRequestException("Judger currently supports PYTHON");
-        var file = new PistonExecuteRequest.SourceFile(
-                "main.py", submission.getSourceCode()
-        );
-        var request = new PistonExecuteRequest(
-                "python", "3.12.0",
-                List.of(file), testcase.getInput()
+    public JudgeResult judgeTestCase(Submission submission,
+                                     TestCase testcase) {
+        LanguageSpec spec = registry.getRequired(submission.getLanguage());
+        var request = new ExecutionRequest(
+                spec.runtimeLanguage(),
+                spec.runtimeVersion(),
+                spec.fileName(),
+                submission.getSourceCode(),
+                testcase.getInput(),
+                submission.getProblem()
+                          .getTimeLimitMs()
         );
 
-        var run = pistonClient.execute(request).run();
+        var run = codeRunner.execute(request).run();
         Verdict verdict = ExecutionJudge.judge(testcase.getExpectedOutput(), run);
-        return new JudgeResult(verdict, run.stdout(), run.stderr());
+        return new JudgeResult(verdict,
+                run.stdout(),
+                run.stderr());
     }
 }
