@@ -1,26 +1,17 @@
 package com.dev.codearena.services.implementation;
 
-import com.dev.codearena.dto.problem.ProblemPageResponse;
-import com.dev.codearena.dto.problem.ProblemResponse;
 import com.dev.codearena.exceptions.InvalidRequestException;
 import com.dev.codearena.exceptions.ResourceNotFoundException;
-import com.dev.codearena.mappers.ProblemMapper;
 import com.dev.codearena.models.Problem;
 import com.dev.codearena.models.enums.Difficulty;
 import com.dev.codearena.repositories.ProblemRepository;
 import com.dev.codearena.services.ProblemService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.coyote.BadRequestException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 @Slf4j
@@ -39,7 +30,7 @@ public class ProblemServiceImpl implements ProblemService {
                                          String difficulty,
                                          Integer page,
                                          Integer size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PaginationUtils.pageRequest(page, size);
         boolean hasTitle = title != null && !title.isBlank();
         if (difficulty == null || difficulty.isBlank()) {
             return hasTitle

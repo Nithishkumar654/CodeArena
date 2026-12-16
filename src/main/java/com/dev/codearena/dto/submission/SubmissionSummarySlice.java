@@ -1,4 +1,12 @@
 package com.dev.codearena.dto.submission;
 
-public record SubmissionSummarySlice() {
+import com.dev.codearena.dto.SubmissionSummary;
+
+import java.util.List;
+
+public record SubmissionSummarySlice(
+        List<SubmissionSummary> content,
+        Long nextCursor,
+        boolean hasNext
+) {
 }
