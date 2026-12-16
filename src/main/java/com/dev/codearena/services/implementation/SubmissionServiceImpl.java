@@ -28,6 +28,7 @@ import org.springframework.web.client.RestClientException;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Slf4j
 @Service
@@ -71,6 +72,7 @@ public class SubmissionServiceImpl implements SubmissionService {
 
         Submission saved = submissionRepository.save(submission);
         List<TestCaseResult> testCaseResults = new ArrayList<>();
+        String compilationOutput = null;
 
         try {
             for (var testCase : testCases) {
@@ -82,8 +84,16 @@ public class SubmissionServiceImpl implements SubmissionService {
                                                    .verdict(result.verdict())
                                                    .actualOutput(result.actualOutput())
                                                    .stderr(result.stderr())
+                                                   .executionTimeMs(result.executionTimeMs())
+                                                   .memoryUsageBytes(result.memoryUsageBytes())
                                                    .build();
                 testCaseResults.add(testCaseResult);
+
+                if (result.verdict() == Verdict.COMPILATION_ERROR) {
+                    compilationOutput =  result.compilationOutput();
+                    break;
+                }
+                if (result.verdict() != Verdict.ACCEPTED) break;
             }
         } catch (RestClientException | IllegalStateException e) {
             log.warn("Piston execution failed for submission {} ({})",
@@ -97,6 +107,7 @@ public class SubmissionServiceImpl implements SubmissionService {
             return submissionRepository.save(saved);
         }
 
+        String finalCompilationOutput = compilationOutput;
         return transactionTemplate.execute(status -> {
             int passed = (int) testCaseResults.stream()
                                               .filter(row -> row.getVerdict() == Verdict.ACCEPTED)
@@ -106,9 +117,21 @@ public class SubmissionServiceImpl implements SubmissionService {
                                              .filter(verd -> verd != Verdict.ACCEPTED)
                                              .findFirst()
                                              .orElse(Verdict.ACCEPTED);
+            Long maxExecutionMs = testCaseResults.stream()
+                                                 .map(TestCaseResult::getExecutionTimeMs)
+                                                 .filter(Objects::nonNull)
+                                                 .max(Long::compareTo)
+                                                 .orElse(0L);
+            Long peakMemoryBytes = testCaseResults.stream()
+                                                  .map(TestCaseResult::getMemoryUsageBytes)
+                                                  .filter(Objects::nonNull)
+                                                  .max(Long::compareTo)
+                                                  .orElse(0L);
             testCaseResultRepository.saveAll(testCaseResults);
             saved.setVerdict(verdict);
             saved.setPassedTestCases(passed);
+            saved.setMaxExecutionTimeMs(maxExecutionMs);
+            saved.setPeakMemoryUsageBytes(peakMemoryBytes);
             saved.setStatus(SubmissionStatus.COMPLETED);
             saved.setCompletedAt(Instant.now());
             return submissionRepository.save(saved);
@@ -122,7 +145,8 @@ public class SubmissionServiceImpl implements SubmissionService {
 
         Long userId = userService.findUserByUsername(username)
                                  .getId();
-        Pageable page = PaginationUtils.pageRequest(0, size);
+        Pageable page = PaginationUtils.pageRequest(0,
+                size);
         Slice<SubmissionSummary> submissions = (cursorId == null)
                 ? submissionRepository.findUserSubmissionSummaries(userId,
                 page)

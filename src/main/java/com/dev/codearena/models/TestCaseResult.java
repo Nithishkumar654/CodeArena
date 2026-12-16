@@ -38,5 +38,6 @@ public class TestCaseResult extends BaseClass {
     private Long executionTimeMs;
     @Column (name = "memory_usage_bytes")
     private Long memoryUsageBytes;
+    @Column (columnDefinition = "TEXT")
     private String stderr;
 }
