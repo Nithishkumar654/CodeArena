@@ -1,6 +1,7 @@
 package com.dev.codearena.judging;
 
 import com.dev.codearena.judging.piston.PistonClient;
+import com.dev.codearena.models.Problem;
 import com.dev.codearena.models.Submission;
 import com.dev.codearena.models.TestCase;
 import com.dev.codearena.models.enums.Language;
@@ -15,7 +16,11 @@ class JudgingServiceIT {
     void returnsWrongAnswerWhenProgramPrintsSevenButEightExpected() {
         var pistonClient = new PistonClient("http://localhost:2000");
         var judgingService = new JudgingService(pistonClient);
+        var problem = Problem.builder()
+                             .timeLimitMs(2000)
+                             .build();
         var submission = Submission.builder()
+                                   .problem(problem)
                                    .language(Language.PYTHON)
                                    .sourceCode("print(int(input()) + 1)")
                                    .build();

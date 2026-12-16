@@ -5,12 +5,16 @@ import com.dev.codearena.dto.problem.ProblemPageResponse;
 import com.dev.codearena.dto.problem.ProblemResponse;
 import com.dev.codearena.dto.submission.CreateSubmissionRequest;
 import com.dev.codearena.dto.submission.SubmissionResponse;
+import com.dev.codearena.dto.testcase.TestCaseResponse;
 import com.dev.codearena.mappers.ProblemMapper;
 import com.dev.codearena.mappers.SubmissionMapper;
+import com.dev.codearena.mappers.TestCaseMapper;
 import com.dev.codearena.models.Problem;
 import com.dev.codearena.models.Submission;
+import com.dev.codearena.models.TestCase;
 import com.dev.codearena.services.ProblemService;
 import com.dev.codearena.services.SubmissionService;
+import com.dev.codearena.services.TestCaseService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -20,6 +24,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/problems")
@@ -28,6 +33,8 @@ public class ProblemController {
     private ProblemService problemService;
     @Autowired
     private SubmissionService submissionService;
+    @Autowired
+    private TestCaseService testCaseService;
 
     @GetMapping("/{slug}")
     public ResponseEntity<ProblemResponse> getProblems(@PathVariable("slug") String slug) {
@@ -57,7 +64,7 @@ public class ProblemController {
 
     @PostMapping
     public ResponseEntity<ProblemResponse> createProblem(@Valid @RequestBody
-                                                 CreateProblemRequest request) {
+                                                         CreateProblemRequest request) {
         Problem problem = problemService.createProblem(request.title(),
                 request.description(),
                 request.constraints(),
@@ -82,5 +89,14 @@ public class ProblemController {
                 request.language());
         return ResponseEntity.status(HttpStatus.CREATED)
                              .body(SubmissionMapper.toSubmissionResponse(submission));
+    }
+
+    @GetMapping("/{slug}/samples")
+    public ResponseEntity<List<TestCaseResponse>> getSampleCases(@PathVariable("slug") String slug) {
+        List<TestCaseResponse> samples = testCaseService.getSampleCases(slug)
+                                                        .stream()
+                                                        .map(TestCaseMapper::toTestCaseResponse)
+                                                        .toList();
+        return ResponseEntity.ok(samples);
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -25,10 +26,12 @@ class UserRepositoryTest {
     // Arrange -> Act -> Assert
     @Test
     void shouldFindUserByUsername () {
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        String username = "testuser_" + suffix;
         User user = User.builder()
                 .name("Test User")
-                .username("testuser")
-                .email("test@example.com")
+                .username(username)
+                .email(username + "@example.com")
                 .passwordHash("dummy_hash")
                 .role(UserRole.USER)
                 .build();
@@ -37,11 +40,13 @@ class UserRepositoryTest {
 
         userRepository.saveAndFlush(user);
 
-        Optional<User> result = userRepository.findByUsername("testuser");
+        entityManager.clear();
+
+        Optional<User> result = userRepository.findByUsername(username);
 
         assertThat(result).isPresent();
         assertThat(result.get()).isNotSameAs(user);
-        assertThat(result.get().getUsername()).isEqualTo("testuser");
-        assertThat(result.get().getEmail()).isEqualTo("test@example.com");
+        assertThat(result.get().getUsername()).isEqualTo(username);
+        assertThat(result.get().getEmail()).isEqualTo(username + "@example.com");
     }
 }
