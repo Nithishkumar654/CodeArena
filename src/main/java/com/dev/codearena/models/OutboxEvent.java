@@ -2,6 +2,8 @@ package com.dev.codearena.models;
 
 import com.dev.codearena.models.enums.OutboxEventStatus;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,6 +12,8 @@ import java.time.Instant;
 @Entity
 @Getter
 @Setter
+@Builder
+@AllArgsConstructor
 @Table (name = "outbox_events")
 public class OutboxEvent extends BaseClass {
     @Column (name = "submission_id", nullable = false)

@@ -23,6 +23,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -87,7 +88,9 @@ public class ProblemController {
                 slug,
                 request.code(),
                 request.language());
-        return ResponseEntity.status(HttpStatus.CREATED)
+        URI location = URI.create("/api/problems/" + submission.getId());
+        return ResponseEntity.accepted().
+                             location(location)
                              .body(SubmissionMapper.toSubmissionResponse(submission));
     }
 
