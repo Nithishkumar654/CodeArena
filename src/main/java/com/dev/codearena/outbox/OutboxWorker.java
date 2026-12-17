@@ -18,7 +18,7 @@ import java.util.concurrent.*;
 @Slf4j
 @Component
 @EnableScheduling
-@ConditionalOnProperty(name = "outbox.worker.enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "outbox.worker", havingValue = "local", matchIfMissing = true)
 public class OutboxWorker {
 
     private final OutboxClaimService outboxClaimService;

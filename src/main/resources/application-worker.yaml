@@ -1,0 +1,10 @@
+spring:
+  main:
+    web-application-type: none
+
+  outbox:
+    mode: kafka
+    relay:
+      enabled: false
+    consumer:
+      enabled: true
