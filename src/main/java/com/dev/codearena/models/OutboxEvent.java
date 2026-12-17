@@ -21,6 +21,12 @@ public class OutboxEvent extends BaseClass {
     private OutboxEventStatus status = OutboxEventStatus.PENDING;
     @Column (name = "attempt_count", nullable = false)
     private Integer attemptCount = 0;
+    @Column (name = "next_attempt_at", nullable = false)
+    private Instant nextAttemptAt = Instant.now();
+    @Column (name = "locked_at")
+    private Instant lockedAt;
+    @Column (name = "last_error", columnDefinition = "TEXT")
+    private String lastError;
     @Column (name = "published_at")
     private Instant publishedAt;
 }

@@ -2,6 +2,7 @@ package com.dev.codearena.controllers;
 
 import com.dev.codearena.config.SecurityConfig;
 import com.dev.codearena.dto.submission.SubmissionResponseSlice;
+import com.dev.codearena.dto.submission.SubmissionSummarySlice;
 import com.dev.codearena.models.Problem;
 import com.dev.codearena.models.enums.Difficulty;
 import com.dev.codearena.security.CustomAccessDeniedHandler;
@@ -54,10 +55,10 @@ class SecurityAccessTest {
                                                                      .slug("two-sum")
                                                                      .build());
         when(testCaseService.getSampleCases("two-sum")).thenReturn(List.of());
-        when(submissionService.getAllSubmissions("bob",
+        when(submissionService.getUserSubmissionSummaries("bob",
                 null,
                 10))
-                .thenReturn(new SubmissionResponseSlice(List.of(),
+                .thenReturn(new SubmissionSummarySlice(List.of(),
                         null,
                         false));
 

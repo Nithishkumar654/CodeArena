@@ -30,6 +30,7 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
                 s.id,
                 s.problem.title,
                 s.language,
+                s.status,
                 s.verdict,
                 s.maxExecutionTimeMs
             ) FROM Submission s
@@ -41,9 +42,10 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 
     @Query("""
             SELECT new com.dev.codearena.dto.SubmissionSummary(
-                        s.id,
+                    s.id,
                     s.problem.title,
                     s.language,
+                    s.status,
                     s.verdict,
                     s.maxExecutionTimeMs
             ) FROM Submission s
@@ -60,6 +62,7 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
                     s.id,
                     s.problem.title,
                     s.language,
+                    s.status,
                     s.verdict,
                     s.maxExecutionTimeMs
                 ) FROM Submission s
