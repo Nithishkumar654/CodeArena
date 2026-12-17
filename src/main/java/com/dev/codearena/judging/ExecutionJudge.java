@@ -49,7 +49,7 @@ public final class ExecutionJudge {
         String status = run.status();
         if ("TO".equals(status)) return Verdict.TIME_LIMIT_EXCEEDED;
         if ("OL".equals(status)) return Verdict.OUTPUT_LIMIT_EXCEEDED;
-        if ("RE".equals(status)) return Verdict.RUNTIME_ERROR;
+        if ("RE".equals(status) || !Integer.valueOf(0).equals(run.code())) return Verdict.RUNTIME_ERROR;
         return OutputJudge.compare(expected,
                 stdout);
     }

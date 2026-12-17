@@ -9,34 +9,35 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class PistonExecuteResponseTest {
 
     @Test
-    void mapsSuccessfulRunFromPistonJson() {
+    void mapsTimeoutMetricsAndCompileStageFromPistonJson() {
         String json = """
-                {
-                  "run": {
-                    "code": 0,
-                    "stdout": "5\\n",
-                    "stderr": "",
-                    "signal": null
-                  }
-                }
-                """;
+                    {
+                      "compile": {
+                        "code": 0,
+                        "stdout": "",
+                        "stderr": ""
+                      },
+                      "run": {
+                        "code": null,
+                        "stdout": "",
+                        "stderr": "",
+                        "signal": "SIGKILL",
+                        "status": "TO",
+                        "message": "Time limit exceeded (wall clock)",
+                        "wall_time": 421,
+                        "cpu_time": 406,
+                        "memory": 4020000
+                      }
+                    }
+                    """;
 
-        JsonMapper mapper = JsonMapper.builder()
-                                      .build();
-        PistonExecuteResponse response =
-                mapper.readValue(json,
-                        PistonExecuteResponse.class);
+        JsonMapper mapper = JsonMapper.builder().build();
+        PistonExecuteResponse response = mapper.readValue(json, PistonExecuteResponse.class);
 
-        assertEquals(0,
-                response.run()
-                        .code());
-        assertEquals("5\n",
-                response.run()
-                        .stdout());
-        assertEquals("",
-                response.run()
-                        .stderr());
-        assertNull(response.run()
-                           .signal());
+        assertEquals(0, response.compile().code());
+        assertEquals("TO", response.run().status());
+        assertEquals(421L, response.run().wallTimeMs());
+        assertEquals(406L, response.run().cpuTimeMs());
+        assertEquals(4020000L, response.run().memoryBytes());
     }
 }

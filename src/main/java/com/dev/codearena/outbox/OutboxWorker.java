@@ -66,7 +66,7 @@ public class OutboxWorker {
         }
     }
 
-    @Scheduled(fixedDelayString = "${outbox.worker.reaper-interval-ms:3000}")
+    @Scheduled(fixedDelayString = "${outbox.worker.reaper-interval-ms:30000}")
     public void reclaimStaleLeases() {
         int reclaimed = outboxClaimService.reclaimStaleEvents(leaseTimeout,
                 maxAttempts,
@@ -116,7 +116,7 @@ public class OutboxWorker {
     }
 
     @PreDestroy
-    public void shudown() {
+    public void shutdown() {
         executorService.shutdown();
         try {
             if (!executorService.awaitTermination(15, TimeUnit.SECONDS))

@@ -1,27 +1,22 @@
 package com.dev.codearena.judging;
 
 import com.dev.codearena.judging.piston.PistonClient;
+import com.dev.codearena.judging.piston.PistonCodeRunner;
 import com.dev.codearena.models.Problem;
 import com.dev.codearena.models.Submission;
 import com.dev.codearena.models.TestCase;
 import com.dev.codearena.models.enums.Language;
 import com.dev.codearena.models.enums.Verdict;
-import lombok.AllArgsConstructor;
-import org.aspectj.apache.bcel.classfile.Code;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@AllArgsConstructor
 class JudgingServiceIT {
-
-    private final CodeRunner codeRunner;
-    private final LanguageRegistry registry;
 
     @Test
     void returnsWrongAnswerWhenProgramPrintsSevenButEightExpected() {
-        var judgingService = new JudgingService(codeRunner, registry);
+        var codeRunner = new PistonCodeRunner(new PistonClient("http://localhost:2000"));
+        var judgingService = new JudgingService(codeRunner, new LanguageRegistry());
         var problem = Problem.builder()
                              .timeLimitMs(2000)
                              .build();
@@ -34,10 +29,7 @@ class JudgingServiceIT {
         testCase.setInput("6\n");
         testCase.setExpectedOutput("8\n");
 
-        Verdict verdict = judgingService.judgeTestCase(submission,
-                                                testCase)
-                                        .verdict();
-        assertEquals(Verdict.WRONG_ANSWER,
-                verdict);
+        Verdict verdict = judgingService.judgeTestCase(submission, testCase).verdict();
+        assertEquals(Verdict.WRONG_ANSWER, verdict);
     }
 }

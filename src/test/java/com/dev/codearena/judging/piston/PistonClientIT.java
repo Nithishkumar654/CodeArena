@@ -1,9 +1,9 @@
 package com.dev.codearena.judging.piston;
 
+import com.dev.codearena.judging.ExecutionJudge;
+import com.dev.codearena.judging.ExecutionRequest;
 import com.dev.codearena.models.enums.Verdict;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -11,20 +11,23 @@ class PistonClientIT {
 
     @Test
     void executesPythonSumProgram() {
-        var client = new PistonClient("http://localhost:2000");
-
-        var file = new PistonExecuteRequest.SourceFile("main.py", """
+        var runner = new PistonCodeRunner(new PistonClient("http://localhost:2000"));
+        var request = new ExecutionRequest(
+                "python",
+                "3.12.0",
+                "main.py",
+                """
                 a, b = map(int, input().split())
                 print(a + b)
-                """);
-        var request = new PistonExecuteRequest(
-                "python", "3.12.0", List.of(file), "-3 8\n", 2000
+                """,
+                "-3 8\n",
+                2000
         );
 
-        var run = client.execute(request).run();
+        var result = runner.execute(request);
 
-        assertEquals(0, run.code(), () -> "Python stderr: " + run.stderr());
-        assertEquals("5\n", run.stdout());
-//        assertEquals(Verdict.ACCEPTED, ExecutionJudge.judge("5", run));
+        assertEquals(0, result.run().code(), () -> "Python stderr: " + result.run().stderr());
+        assertEquals("5\n", result.run().stdout());
+        assertEquals(Verdict.ACCEPTED, ExecutionJudge.judge("5", result).verdict());
     }
 }

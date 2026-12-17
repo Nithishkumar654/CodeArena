@@ -2,10 +2,7 @@ package com.dev.codearena.models;
 
 import com.dev.codearena.models.enums.OutboxEventStatus;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 import java.time.Instant;
 
@@ -13,6 +10,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @Builder
+@NoArgsConstructor
 @AllArgsConstructor
 @Table (name = "outbox_events")
 public class OutboxEvent extends BaseClass {
@@ -20,11 +18,14 @@ public class OutboxEvent extends BaseClass {
     private Long submissionId;
     @Column (nullable = false, columnDefinition = "TEXT")
     private String payload;
+    @Builder.Default
     @Enumerated (value = EnumType.STRING)
     @Column (nullable = false)
     private OutboxEventStatus status = OutboxEventStatus.PENDING;
+    @Builder.Default
     @Column (name = "attempt_count", nullable = false)
     private Integer attemptCount = 0;
+    @Builder.Default
     @Column (name = "next_attempt_at", nullable = false)
     private Instant nextAttemptAt = Instant.now();
     @Column (name = "locked_at")
