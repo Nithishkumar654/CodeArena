@@ -76,6 +76,9 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
                                                    @Param("cursorId") Long cursorId,
                                                    Pageable pageable);
 
+    @Query("SELECT s FROM Submission s JOIN FETCH s.problem WHERE s.id = :id")
+    Optional<Submission> findByIdWithProblem(@Param("id") Long id);
+
     Optional<Submission> findSubmissionByUser_UsernameAndId(String name,
                                                             Long id);
 
