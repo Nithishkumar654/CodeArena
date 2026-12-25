@@ -2,7 +2,7 @@ package com.dev.codearenaapi.mappers;
 
 import com.dev.codearenaapi.dto.auth.RegisterResponse;
 import com.dev.codearenaapi.dto.user.UserResponse;
-import com.dev.codearenaapi.models.User;
+import com.dev.codearenacommon.models.User;
 
 public final class UserMapper {
     private UserMapper() {}

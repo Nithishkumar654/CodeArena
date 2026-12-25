@@ -1,6 +1,6 @@
 package com.dev.codearenaapi.services;
 
-import com.dev.codearenaapi.models.User;
+import com.dev.codearenacommon.models.User;
 
 public interface UserService {
     User createUser(String name, String username, String email, String passwordHash);

@@ -1,8 +1,8 @@
 package com.dev.codearenaapi.dto.submission;
 
-import com.dev.codearenaapi.models.enums.Language;
-import com.dev.codearenaapi.models.enums.SubmissionStatus;
-import com.dev.codearenaapi.models.enums.Verdict;
+import com.dev.codearenacommon.models.enums.Language;
+import com.dev.codearenacommon.models.enums.SubmissionStatus;
+import com.dev.codearenacommon.models.enums.Verdict;
 
 import java.time.Instant;
 

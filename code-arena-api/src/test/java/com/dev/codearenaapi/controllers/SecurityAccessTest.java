@@ -2,8 +2,8 @@ package com.dev.codearenaapi.controllers;
 
 import com.dev.codearenaapi.config.SecurityConfig;
 import com.dev.codearenaapi.dto.submission.SubmissionSummarySlice;
-import com.dev.codearenaapi.models.Problem;
-import com.dev.codearenaapi.models.enums.Difficulty;
+import com.dev.codearenacommon.models.Problem;
+import com.dev.codearenacommon.models.enums.Difficulty;
 import com.dev.codearenaapi.security.CustomAccessDeniedHandler;
 import com.dev.codearenaapi.security.CustomAuthenticationEntryPoint;
 import com.dev.codearenaapi.services.ProblemService;

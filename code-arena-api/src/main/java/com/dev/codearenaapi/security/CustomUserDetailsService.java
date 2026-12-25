@@ -1,7 +1,7 @@
 package com.dev.codearenaapi.security;
 
-import com.dev.codearenaapi.exceptions.ResourceNotFoundException;
-import com.dev.codearenaapi.models.User;
+import com.dev.codearenacommon.exceptions.ResourceNotFoundException;
+import com.dev.codearenacommon.models.User;
 import com.dev.codearenaapi.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NullMarked;

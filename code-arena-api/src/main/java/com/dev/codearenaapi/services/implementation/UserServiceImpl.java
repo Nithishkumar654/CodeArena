@@ -1,10 +1,10 @@
 package com.dev.codearenaapi.services.implementation;
 
 import com.dev.codearenaapi.exceptions.DuplicateResourceException;
-import com.dev.codearenaapi.exceptions.ResourceNotFoundException;
-import com.dev.codearenaapi.models.User;
-import com.dev.codearenaapi.models.enums.UserRole;
-import com.dev.codearenaapi.repositories.UserRepository;
+import com.dev.codearenacommon.exceptions.ResourceNotFoundException;
+import com.dev.codearenacommon.models.User;
+import com.dev.codearenacommon.models.enums.UserRole;
+import com.dev.codearenacommon.repositories.UserRepository;
 import com.dev.codearenaapi.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;

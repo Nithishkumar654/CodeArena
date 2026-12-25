@@ -1,7 +1,7 @@
 package com.dev.codearenaapi.services;
 
-import com.dev.codearenaapi.models.Problem;
-import com.dev.codearenaapi.models.enums.Difficulty;
+import com.dev.codearenacommon.models.Problem;
+import com.dev.codearenacommon.models.enums.Difficulty;
 import org.springframework.data.domain.Page;
 
 public interface ProblemService {

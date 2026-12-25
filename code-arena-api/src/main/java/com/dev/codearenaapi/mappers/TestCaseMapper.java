@@ -1,7 +1,7 @@
 package com.dev.codearenaapi.mappers;
 
 import com.dev.codearenaapi.dto.testcase.TestCaseResponse;
-import com.dev.codearenaapi.models.TestCase;
+import com.dev.codearenacommon.models.TestCase;
 
 public final class TestCaseMapper {
     private TestCaseMapper() {

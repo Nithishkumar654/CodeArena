@@ -1,12 +1,12 @@
 package com.dev.codearenaapi.services.implementation;
 
-import com.dev.codearenaapi.exceptions.ResourceNotFoundException;
-import com.dev.codearenaapi.models.Problem;
-import com.dev.codearenaapi.models.TestCase;
-import com.dev.codearenaapi.models.TestCaseResult;
-import com.dev.codearenaapi.repositories.ProblemRepository;
-import com.dev.codearenaapi.repositories.TestCaseRepository;
-import com.dev.codearenaapi.repositories.TestCaseResultRepository;
+import com.dev.codearenacommon.exceptions.ResourceNotFoundException;
+import com.dev.codearenacommon.models.Problem;
+import com.dev.codearenacommon.models.TestCase;
+import com.dev.codearenacommon.models.TestCaseResult;
+import com.dev.codearenacommon.repositories.ProblemRepository;
+import com.dev.codearenacommon.repositories.TestCaseRepository;
+import com.dev.codearenacommon.repositories.TestCaseResultRepository;
 import com.dev.codearenaapi.services.SubmissionService;
 import com.dev.codearenaapi.services.TestCaseService;
 import lombok.AllArgsConstructor;

@@ -1,6 +1,6 @@
 package com.dev.codearenaapi.dto.problem;
 
-import com.dev.codearenaapi.models.enums.Difficulty;
+import com.dev.codearenacommon.models.enums.Difficulty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;

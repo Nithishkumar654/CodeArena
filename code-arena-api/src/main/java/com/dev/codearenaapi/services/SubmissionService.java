@@ -1,8 +1,8 @@
 package com.dev.codearenaapi.services;
 
 import com.dev.codearenaapi.dto.submission.SubmissionSummarySlice;
-import com.dev.codearenaapi.models.Submission;
-import com.dev.codearenaapi.models.enums.Language;
+import com.dev.codearenacommon.models.Submission;
+import com.dev.codearenacommon.models.enums.Language;
 
 
 public interface SubmissionService {

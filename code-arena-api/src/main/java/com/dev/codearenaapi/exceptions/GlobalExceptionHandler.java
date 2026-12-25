@@ -1,6 +1,8 @@
 package com.dev.codearenaapi.exceptions;
 
 import com.dev.codearenaapi.dto.ErrorResponse;
+import com.dev.codearenacommon.exceptions.InvalidRequestException;
+import com.dev.codearenacommon.exceptions.ResourceNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

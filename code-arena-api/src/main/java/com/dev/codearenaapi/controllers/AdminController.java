@@ -3,7 +3,7 @@ package com.dev.codearenaapi.controllers;
 import com.dev.codearenaapi.dto.testcase.TestCaseRequest;
 import com.dev.codearenaapi.dto.testcase.TestCaseResponse;
 import com.dev.codearenaapi.mappers.TestCaseMapper;
-import com.dev.codearenaapi.models.TestCase;
+import com.dev.codearenacommon.models.TestCase;
 import com.dev.codearenaapi.services.TestCaseService;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;

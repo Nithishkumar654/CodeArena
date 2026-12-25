@@ -1,6 +1,0 @@
-outbox:
-  mode: kafka
-  relay:
-    enabled: true
-  consumer:
-    enabled: false

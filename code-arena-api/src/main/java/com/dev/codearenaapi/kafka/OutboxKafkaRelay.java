@@ -1,10 +1,12 @@
 package com.dev.codearenaapi.kafka;
 
-import com.dev.codearenaapi.models.OutboxEvent;
+import com.dev.codearenacommon.kafka.KafkaTopics;
+import com.dev.codearenacommon.models.OutboxEvent;
 import com.dev.codearenaapi.outbox.OutboxClaimService;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.TransactionException;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.dao.DataAccessException;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -17,7 +19,6 @@ import java.util.concurrent.TimeUnit;
 @Component
 @Slf4j
 @EnableScheduling
-@ConditionalOnProperty(name = "outbox.relay.enabled", havingValue = "true")
 public class OutboxKafkaRelay {
 
     private final OutboxClaimService outboxClaimService;
@@ -43,19 +44,24 @@ public class OutboxKafkaRelay {
 
     @Scheduled(fixedDelayString = "${outbox.relay.poll-interval-ms:500}")
     public void relayPendingEvents() {
-        List<OutboxEvent> claimed = outboxClaimService.claimBatch(batchSize, false);
+        List<OutboxEvent> claimed = outboxClaimService.claimBatch(batchSize);
         for (OutboxEvent event : claimed) {
             try {
                 kafkaTemplate.send(
-                        KafkaTopicConfig.SUBMISSION_JUDGE_TOPIC,
+                        KafkaTopics.SUBMISSION_KAFKA_TOPIC,
                         String.valueOf(event.getSubmissionId()),
                         event.getPayload()
                 ).get(5, TimeUnit.SECONDS);
+
             } catch (Exception e) {
-                if (e instanceof InterruptedException)
+                if (e instanceof InterruptedException) {
                     Thread.currentThread().interrupt();
-                log.warn("Failed to publish outbox event {} for submission {} to Kafka: {}",
-                        event.getId(), event.getSubmissionId(), e.getMessage());
+                    return;
+                }
+
+                log.warn("Failed to publish outbox event {}: {}",
+                        event.getId(), e.getMessage());
+
                 outboxClaimService.markRetryOrFailed(
                         event.getId(),
                         event.getSubmissionId(),
@@ -64,6 +70,15 @@ public class OutboxKafkaRelay {
                         maxAttempts,
                         baseBackOffSeconds
                 );
+
+                continue;
+            }
+
+            try {
+                outboxClaimService.markPublished(event.getId());
+            } catch (DataAccessException | TransactionException e) {
+                log.error("Kafka acknowledged event {}, but marking it published failed",
+                        event.getId(), e);
             }
         }
     }

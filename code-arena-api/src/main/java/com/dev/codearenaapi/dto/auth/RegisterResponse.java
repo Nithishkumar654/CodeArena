@@ -1,7 +1,7 @@
 package com.dev.codearenaapi.dto.auth;
 
 
-import com.dev.codearenaapi.models.enums.UserRole;
+import com.dev.codearenacommon.models.enums.UserRole;
 
 import java.time.Instant;
 

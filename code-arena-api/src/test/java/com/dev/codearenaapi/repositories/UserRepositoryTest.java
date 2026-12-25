@@ -1,12 +1,15 @@
 package com.dev.codearenaapi.repositories;
 
-import com.dev.codearenaapi.models.User;
-import com.dev.codearenaapi.models.enums.UserRole;
+import com.dev.codearenaapi.config.RepositoryConfig;
+import com.dev.codearenacommon.models.User;
+import com.dev.codearenacommon.models.enums.UserRole;
+import com.dev.codearenacommon.repositories.UserRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.context.annotation.Import;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -15,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-
+@Import(RepositoryConfig.class)
 class UserRepositoryTest {
     @Autowired
     private UserRepository userRepository;

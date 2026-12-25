@@ -1,8 +1,8 @@
 package com.dev.codearenaapi.services.implementation;
 
-import com.dev.codearenaapi.exceptions.InvalidRequestException;
-import com.dev.codearenaapi.models.enums.Difficulty;
-import com.dev.codearenaapi.repositories.ProblemRepository;
+import com.dev.codearenacommon.exceptions.InvalidRequestException;
+import com.dev.codearenacommon.models.enums.Difficulty;
+import com.dev.codearenacommon.repositories.ProblemRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageRequest;
 

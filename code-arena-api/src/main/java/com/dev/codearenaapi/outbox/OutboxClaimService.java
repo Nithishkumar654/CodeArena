@@ -1,11 +1,11 @@
 package com.dev.codearenaapi.outbox;
 
-import com.dev.codearenaapi.models.OutboxEvent;
-import com.dev.codearenaapi.models.Submission;
-import com.dev.codearenaapi.models.enums.OutboxEventStatus;
-import com.dev.codearenaapi.models.enums.SubmissionStatus;
-import com.dev.codearenaapi.repositories.OutboxEventRepository;
-import com.dev.codearenaapi.repositories.SubmissionRepository;
+import com.dev.codearenacommon.models.OutboxEvent;
+import com.dev.codearenacommon.models.Submission;
+import com.dev.codearenacommon.models.enums.OutboxEventStatus;
+import com.dev.codearenacommon.models.enums.SubmissionStatus;
+import com.dev.codearenacommon.repositories.OutboxEventRepository;
+import com.dev.codearenacommon.repositories.SubmissionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,50 +26,20 @@ public class OutboxClaimService {
 
     @Transactional
     public List<OutboxEvent> claimBatch(int batchSize) {
-        return claimBatch(batchSize,
-                true);
-    }
-
-    @Transactional
-    public List<OutboxEvent> claimBatch(int batchSize,
-                                        boolean markSubmissionsRunning) {
         Instant now = Instant.now();
-        List<OutboxEvent> outboxEvents = outboxEventRepository.findAndLockReadyPendingEvents(now,
-                batchSize);
-        if (outboxEvents.isEmpty())
-            return List.of();
 
-        Map<Long, Submission> submissionsById = Map.of();
-        if (markSubmissionsRunning) {
-            List<Long> submissionIds = outboxEvents.stream()
-                                                   .map(OutboxEvent::getSubmissionId)
-                                                   .toList();
+        List<OutboxEvent> events =
+                outboxEventRepository.findAndLockReadyPendingEvents(
+                        now, batchSize
+                );
 
-            submissionsById = submissionRepository.findAllById(submissionIds)
-                                                  .stream()
-                                                  .collect(Collectors.toMap(
-                                                          Submission::getId,
-                                                          Function.identity()
-                                                  ));
+        for (OutboxEvent event : events) {
+            event.setStatus(OutboxEventStatus.PROCESSING);
+            event.setLockedAt(now);
+            event.setAttemptCount(event.getAttemptCount() + 1);
         }
 
-        for (OutboxEvent outboxEvent : outboxEvents) {
-            outboxEvent.setStatus(OutboxEventStatus.PROCESSING);
-            outboxEvent.setLockedAt(now);
-            outboxEvent.setAttemptCount(outboxEvent.getAttemptCount() + 1);
-
-            if (markSubmissionsRunning) {
-                Submission submission = submissionsById.get(outboxEvent.getSubmissionId());
-                if (submission != null && submission.getStatus() != SubmissionStatus.COMPLETED) {
-                    submission.setStatus(SubmissionStatus.RUNNING);
-                    if (submission.getStartedAt() == null)
-                        submission.setStartedAt(now);
-                    submission.setFailureReason(null);
-                }
-            }
-        }
-
-        return outboxEvents;
+        return events;
     }
 
     @Transactional
@@ -166,7 +136,7 @@ public class OutboxClaimService {
                 event.setNextAttemptAt(now);
                 if (submission != null) {
                     submission.setStatus(SubmissionStatus.RETRY_PENDING);
-                    submission.setFailureReason("Worker Lease Expired. Retrying.");
+                    submission.setFailureReason("Relay Lease Expired. Retrying.");
                 }
             } else {
                 event.setStatus(OutboxEventStatus.FAILED);
@@ -174,7 +144,7 @@ public class OutboxClaimService {
                     if (submission.getStartedAt() == null)
                         submission.setStartedAt(now);
                     submission.setStatus(SubmissionStatus.FAILED);
-                    submission.setFailureReason("Worker lease expired after max attempts");
+                    submission.setFailureReason("Relay Lease Expired after max attempts");
                     submission.setCompletedAt(now);
                 }
             }

@@ -1,7 +1,7 @@
 package com.dev.codearenaapi.mappers;
 
 import com.dev.codearenaapi.dto.problem.ProblemResponse;
-import com.dev.codearenaapi.models.Problem;
+import com.dev.codearenacommon.models.Problem;
 
 public final class ProblemMapper {
     private ProblemMapper() {}

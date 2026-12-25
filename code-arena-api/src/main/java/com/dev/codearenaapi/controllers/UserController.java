@@ -2,7 +2,7 @@ package com.dev.codearenaapi.controllers;
 
 import com.dev.codearenaapi.dto.user.UserResponse;
 import com.dev.codearenaapi.mappers.UserMapper;
-import com.dev.codearenaapi.models.User;
+import com.dev.codearenacommon.models.User;
 import com.dev.codearenaapi.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;

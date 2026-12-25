@@ -1,6 +1,6 @@
 package com.dev.codearenaapi.dto.problem;
 
-import com.dev.codearenaapi.models.enums.Difficulty;
+import com.dev.codearenacommon.models.enums.Difficulty;
 
 public record ProblemResponse(
         Long id,

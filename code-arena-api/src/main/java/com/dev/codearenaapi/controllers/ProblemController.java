@@ -9,8 +9,8 @@ import com.dev.codearenaapi.dto.testcase.TestCaseResponse;
 import com.dev.codearenaapi.mappers.ProblemMapper;
 import com.dev.codearenaapi.mappers.SubmissionMapper;
 import com.dev.codearenaapi.mappers.TestCaseMapper;
-import com.dev.codearenaapi.models.Problem;
-import com.dev.codearenaapi.models.Submission;
+import com.dev.codearenacommon.models.Problem;
+import com.dev.codearenacommon.models.Submission;
 import com.dev.codearenaapi.services.ProblemService;
 import com.dev.codearenaapi.services.SubmissionService;
 import com.dev.codearenaapi.services.TestCaseService;
@@ -87,7 +87,7 @@ public class ProblemController {
                 slug,
                 request.code(),
                 request.language());
-        URI location = URI.create("/api/problems/" + submission.getId());
+        URI location = URI.create("/api/submissions/" + submission.getId());
         return ResponseEntity.accepted().
                              location(location)
                              .body(SubmissionMapper.toSubmissionResponse(submission));

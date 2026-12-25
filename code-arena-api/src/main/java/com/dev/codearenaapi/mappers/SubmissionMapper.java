@@ -2,9 +2,9 @@ package com.dev.codearenaapi.mappers;
 
 import com.dev.codearenaapi.dto.submission.SubmissionResponse;
 import com.dev.codearenaapi.dto.submission.TestCaseResultResponse;
-import com.dev.codearenaapi.models.Submission;
-import com.dev.codearenaapi.models.TestCase;
-import com.dev.codearenaapi.models.TestCaseResult;
+import com.dev.codearenacommon.models.Submission;
+import com.dev.codearenacommon.models.TestCase;
+import com.dev.codearenacommon.models.TestCaseResult;
 
 public final class SubmissionMapper {
     private SubmissionMapper() {

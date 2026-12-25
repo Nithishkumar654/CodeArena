@@ -1,20 +1,20 @@
 package com.dev.codearenaapi.services.implementation;
 
-import com.dev.codearenaapi.dto.SubmissionSummary;
-import com.dev.codearenaapi.dto.outbox.SubmissionOutboxPayload;
+import com.dev.codearenacommon.dto.SubmissionSummary;
+import com.dev.codearenacommon.dto.outbox.SubmissionOutboxPayload;
 import com.dev.codearenaapi.dto.submission.SubmissionSummarySlice;
-import com.dev.codearenaapi.exceptions.InvalidRequestException;
-import com.dev.codearenaapi.exceptions.ResourceNotFoundException;
-import com.dev.codearenaapi.judging.LanguageRegistry;
-import com.dev.codearenaapi.models.OutboxEvent;
-import com.dev.codearenaapi.models.Problem;
-import com.dev.codearenaapi.models.Submission;
-import com.dev.codearenaapi.models.User;
-import com.dev.codearenaapi.models.enums.Language;
-import com.dev.codearenaapi.models.enums.SubmissionStatus;
-import com.dev.codearenaapi.repositories.OutboxEventRepository;
-import com.dev.codearenaapi.repositories.SubmissionRepository;
-import com.dev.codearenaapi.repositories.TestCaseRepository;
+import com.dev.codearenacommon.exceptions.InvalidRequestException;
+import com.dev.codearenacommon.exceptions.ResourceNotFoundException;
+import com.dev.codearenacommon.language.LanguageRegistry;
+import com.dev.codearenacommon.models.OutboxEvent;
+import com.dev.codearenacommon.models.Problem;
+import com.dev.codearenacommon.models.Submission;
+import com.dev.codearenacommon.models.User;
+import com.dev.codearenacommon.models.enums.Language;
+import com.dev.codearenacommon.models.enums.SubmissionStatus;
+import com.dev.codearenacommon.repositories.OutboxEventRepository;
+import com.dev.codearenacommon.repositories.SubmissionRepository;
+import com.dev.codearenacommon.repositories.TestCaseRepository;
 import com.dev.codearenaapi.services.ProblemService;
 import com.dev.codearenaapi.services.SubmissionService;
 import com.dev.codearenaapi.services.UserService;
@@ -61,8 +61,7 @@ public class SubmissionServiceImpl implements SubmissionService {
                                           .problem(problem)
                                           .sourceCode(sourceCode)
                                           .language(language)
-                                          .status(SubmissionStatus.RUNNING)
-                                          .startedAt(Instant.now())
+                                          .status(SubmissionStatus.QUEUED)
                                           .totalTestCases(Math.toIntExact(testCasesCount))
                                           .build();
 

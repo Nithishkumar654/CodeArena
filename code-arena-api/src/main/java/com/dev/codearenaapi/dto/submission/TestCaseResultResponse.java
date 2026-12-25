@@ -1,6 +1,6 @@
 package com.dev.codearenaapi.dto.submission;
 
-import com.dev.codearenaapi.models.enums.Verdict;
+import com.dev.codearenacommon.models.enums.Verdict;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)

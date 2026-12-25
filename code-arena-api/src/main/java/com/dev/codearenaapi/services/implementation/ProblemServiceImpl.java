@@ -1,10 +1,10 @@
 package com.dev.codearenaapi.services.implementation;
 
-import com.dev.codearenaapi.exceptions.InvalidRequestException;
-import com.dev.codearenaapi.exceptions.ResourceNotFoundException;
-import com.dev.codearenaapi.models.Problem;
-import com.dev.codearenaapi.models.enums.Difficulty;
-import com.dev.codearenaapi.repositories.ProblemRepository;
+import com.dev.codearenacommon.exceptions.InvalidRequestException;
+import com.dev.codearenacommon.exceptions.ResourceNotFoundException;
+import com.dev.codearenacommon.models.Problem;
+import com.dev.codearenacommon.models.enums.Difficulty;
+import com.dev.codearenacommon.repositories.ProblemRepository;
 import com.dev.codearenaapi.services.ProblemService;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

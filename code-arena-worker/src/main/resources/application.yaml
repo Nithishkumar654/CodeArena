@@ -1,3 +1,38 @@
 spring:
   application:
     name: code-arena-worker
+
+  main:
+    web-application-type: none
+
+  config:
+    import: "file:./.env[.properties]"
+
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/${POSTGRES_DB:mydb}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+  kafka:
+    bootstrap-servers: "${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}"
+
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+
+    consumer:
+      group-id: code-arena-judging-workers
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      properties:
+        max.poll.records: 5
+
+piston:
+  base-url: "${PISTON_BASE_URL:http://localhost:2000}"

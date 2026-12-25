@@ -1,6 +1,6 @@
 package com.dev.codearenaapi.dto.submission;
 
-import com.dev.codearenaapi.dto.SubmissionSummary;
+import com.dev.codearenacommon.dto.SubmissionSummary;
 
 import java.util.List;
 

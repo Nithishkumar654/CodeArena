@@ -1,7 +1,7 @@
 package com.dev.codearenaapi.services;
 
-import com.dev.codearenaapi.models.TestCase;
-import com.dev.codearenaapi.models.TestCaseResult;
+import com.dev.codearenacommon.models.TestCase;
+import com.dev.codearenacommon.models.TestCaseResult;
 
 import java.util.List;
 
