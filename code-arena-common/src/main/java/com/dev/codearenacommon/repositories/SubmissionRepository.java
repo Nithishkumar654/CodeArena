@@ -79,9 +79,6 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
     @Query("SELECT s FROM Submission s JOIN FETCH s.problem WHERE s.id = :id")
     Optional<Submission> findByIdWithProblem(@Param("id") Long id);
 
-    Optional<Submission> findSubmissionByUser_UsernameAndId(String name,
-                                                            Long id);
-
     // User submissions
     Slice<Submission> findByUser_IdOrderByIdDesc(Long userId,
                                                  Pageable pageable);

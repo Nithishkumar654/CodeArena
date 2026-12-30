@@ -6,7 +6,7 @@ import com.dev.codearenacommon.models.User;
 
 public final class UserMapper {
     private UserMapper() {}
-    public static RegisterResponse toRegisterReponse(User user) {
+    public static RegisterResponse toRegisterResponse(User user) {
         return new RegisterResponse(
                 user.getId(),
                 user.getName(),

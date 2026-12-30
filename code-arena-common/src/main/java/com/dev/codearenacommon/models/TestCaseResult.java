@@ -27,7 +27,7 @@ public class TestCaseResult extends BaseClass {
     @JoinColumn (name = "testcase_id", nullable = false)
     private TestCase testCase;
 
-    @Column (name = "actual_output", columnDefinition = "TEXT")
+    @Column (name = "actual_output", nullable = false, columnDefinition = "TEXT")
     private String actualOutput;
 
     @Enumerated (value = EnumType.STRING)

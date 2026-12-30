@@ -46,7 +46,7 @@ public class AuthServiceImpl implements AuthService {
 
         User user = userService.createUser(name, username, email, passwordHash);
 
-        return UserMapper.toRegisterReponse(user);
+        return UserMapper.toRegisterResponse(user);
     }
 
     @Override
