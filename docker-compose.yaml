@@ -55,7 +55,7 @@ services:
     container_name: piston
     privileged: true
     ports:
-      - "2000:2000"
+      - "127.0.0.1:2000:2000"
     restart: unless-stopped
     volumes:
       - ./data/piston/packages:/piston/packages
