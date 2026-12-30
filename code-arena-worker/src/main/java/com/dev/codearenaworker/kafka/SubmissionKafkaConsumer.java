@@ -56,8 +56,7 @@ public class SubmissionKafkaConsumer {
                     topic,
                     e.getMessage());
             submissionJudgeExecutor.markRetryPending(submissionId,
-                    safeReason(e,
-                            "Transient judging failure"));
+                    "Judging service temporarily unavailable. Retrying.");
             throw e;
         }
     }
@@ -83,13 +82,7 @@ public class SubmissionKafkaConsumer {
         log.error("Submission {} reached DLT {}", submissionId, topic);
 
         submissionJudgeExecutor.markFailed(submissionId,
-                "Judging failed. Message reached dead-letter topic"
+                "Judging failed after maximum retries."
         );
-    }
-
-    private static String safeReason(Exception e,
-                                     String fallback) {
-        String msg = e.getMessage();
-        return (msg == null || msg.isBlank()) ? fallback : msg;
     }
 }

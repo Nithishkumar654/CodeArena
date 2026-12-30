@@ -87,7 +87,7 @@ public class OutboxClaimService {
             event.setNextAttemptAt(now.plusSeconds(delaySeconds));
             if (submission != null) {
                 submission.setStatus(SubmissionStatus.RETRY_PENDING);
-                submission.setFailureReason(reason);
+                submission.setFailureReason("Submission dispatch temporarily delayed. Retrying.");
             }
             return;
         }
@@ -97,7 +97,7 @@ public class OutboxClaimService {
             if (submission.getStartedAt() == null)
                 submission.setStartedAt(now);
             submission.setStatus(SubmissionStatus.FAILED);
-            submission.setFailureReason(reason);
+            submission.setFailureReason("Submission could not be queued for judging.");
             submission.setCompletedAt(now);
         }
     }
@@ -136,7 +136,7 @@ public class OutboxClaimService {
                 event.setNextAttemptAt(now);
                 if (submission != null) {
                     submission.setStatus(SubmissionStatus.RETRY_PENDING);
-                    submission.setFailureReason("Relay Lease Expired. Retrying.");
+                    submission.setFailureReason("Submission dispatch temporarily delayed. Retrying.");
                 }
             } else {
                 event.setStatus(OutboxEventStatus.FAILED);
@@ -144,7 +144,7 @@ public class OutboxClaimService {
                     if (submission.getStartedAt() == null)
                         submission.setStartedAt(now);
                     submission.setStatus(SubmissionStatus.FAILED);
-                    submission.setFailureReason("Relay Lease Expired after max attempts");
+                    submission.setFailureReason("Submission could not be queued for judging.");
                     submission.setCompletedAt(now);
                 }
             }
