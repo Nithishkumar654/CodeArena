@@ -63,7 +63,7 @@ public class OutboxClaimService {
         Instant now = Instant.now();
         OutboxEvent event = outboxEventRepository.findById(eventId)
                                                  .orElse(null);
-        Submission submission = submissionRepository.findById(submissionId)
+        Submission submission = submissionRepository.findByIdForUpdate(submissionId)
                                                     .orElse(null);
         if (event == null) {
             return;
@@ -85,7 +85,7 @@ public class OutboxClaimService {
                     6));
             event.setStatus(OutboxEventStatus.PENDING);
             event.setNextAttemptAt(now.plusSeconds(delaySeconds));
-            if (submission != null) {
+            if (submission != null && submission.getStatus() != SubmissionStatus.RUNNING) {
                 submission.setStatus(SubmissionStatus.RETRY_PENDING);
                 submission.setFailureReason("Submission dispatch temporarily delayed. Retrying.");
             }
@@ -93,7 +93,7 @@ public class OutboxClaimService {
         }
 
         event.setStatus(OutboxEventStatus.FAILED);
-        if (submission != null) {
+        if (submission != null && submission.getStatus() != SubmissionStatus.RUNNING) {
             if (submission.getStartedAt() == null)
                 submission.setStartedAt(now);
             submission.setStatus(SubmissionStatus.FAILED);
@@ -134,13 +134,13 @@ public class OutboxClaimService {
             if (event.getAttemptCount() < maxAttempts) {
                 event.setStatus(OutboxEventStatus.PENDING);
                 event.setNextAttemptAt(now);
-                if (submission != null) {
+                if (submission != null && submission.getStatus() != SubmissionStatus.RUNNING) {
                     submission.setStatus(SubmissionStatus.RETRY_PENDING);
                     submission.setFailureReason("Submission dispatch temporarily delayed. Retrying.");
                 }
             } else {
                 event.setStatus(OutboxEventStatus.FAILED);
-                if (submission != null) {
+                if (submission != null && submission.getStatus() != SubmissionStatus.RUNNING) {
                     if (submission.getStartedAt() == null)
                         submission.setStartedAt(now);
                     submission.setStatus(SubmissionStatus.FAILED);

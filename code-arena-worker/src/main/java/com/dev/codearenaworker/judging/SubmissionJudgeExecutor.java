@@ -62,7 +62,7 @@ public class SubmissionJudgeExecutor {
 
         String finalCompilationOutput = compilationOutput;
         template.executeWithoutResult(tx -> {
-            Submission managed = submissionRepository.findById(submissionId)
+            Submission managed = submissionRepository.findByIdForUpdate(submissionId)
                                                      .orElseThrow(() -> new ResourceNotFoundException(
                                                              "Submission not found: " + submissionId));
             if (managed.getStatus() == SubmissionStatus.COMPLETED) {
@@ -110,7 +110,7 @@ public class SubmissionJudgeExecutor {
 
     public void markRunning(Long submissionId) {
         template.executeWithoutResult(tx -> {
-            Submission managed = submissionRepository.findById(submissionId)
+            Submission managed = submissionRepository.findByIdForUpdate(submissionId)
                                                      .orElseThrow(() -> new ResourceNotFoundException("Submission not found: " + submissionId));
             if (managed.getStatus() == SubmissionStatus.COMPLETED) return;
             if (managed.getStartedAt() == null) managed.setStartedAt(Instant.now());
@@ -121,7 +121,7 @@ public class SubmissionJudgeExecutor {
 
     public void markRetryPending(Long submissionId, String reason) {
         template.executeWithoutResult(tx -> {
-            submissionRepository.findById(submissionId).ifPresent(managed -> {
+            submissionRepository.findByIdForUpdate(submissionId).ifPresent(managed -> {
                 if (managed.getStatus() == SubmissionStatus.COMPLETED) return;
                 managed.setStatus(SubmissionStatus.RETRY_PENDING);
                 managed.setFailureReason(reason);
@@ -131,7 +131,7 @@ public class SubmissionJudgeExecutor {
 
     public void markFailed(Long submissionId, String reason) {
         template.executeWithoutResult(tx -> {
-            submissionRepository.findById(submissionId).ifPresent(managed -> {
+            submissionRepository.findByIdForUpdate(submissionId).ifPresent(managed -> {
                 if (managed.getStatus() == SubmissionStatus.COMPLETED) return;
                 Instant now = Instant.now();
                 if (managed.getStartedAt() == null) managed.setStartedAt(now);

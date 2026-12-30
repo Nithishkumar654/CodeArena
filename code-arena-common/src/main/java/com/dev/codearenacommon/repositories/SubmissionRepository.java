@@ -2,9 +2,11 @@ package com.dev.codearenacommon.repositories;
 
 import com.dev.codearenacommon.dto.SubmissionSummary;
 import com.dev.codearenacommon.models.Submission;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -24,6 +26,10 @@ a count query	    Yes	      No         No
 * */
 
 public interface SubmissionRepository extends JpaRepository<Submission, Long> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM Submission s WHERE s.id = :id")
+    Optional<Submission> findByIdForUpdate(@Param("id") Long id);
 
     @Query("""
             SELECT new com.dev.codearenacommon.dto.SubmissionSummary(
