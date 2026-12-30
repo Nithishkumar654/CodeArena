@@ -14,6 +14,9 @@ public class LanguageRegistry {
     public LanguageRegistry() {
         EnumMap<Language, LanguageSpec> map = new EnumMap<>(Language.class);
         map.put(Language.PYTHON, new LanguageSpec("python", "3.12.0", "main.py", false));
+        map.put(Language.C, new LanguageSpec("c", "10.2.0", "main.c", true));
+        map.put(Language.CPP, new LanguageSpec("c++", "10.2.0", "main.cpp", true));
+        map.put(Language.JAVA, new LanguageSpec("java", "15.0.2", "Main.java", true));
         this.specs = Map.copyOf(map);
     }
 
