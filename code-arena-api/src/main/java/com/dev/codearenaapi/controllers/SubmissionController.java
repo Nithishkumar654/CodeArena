@@ -4,8 +4,8 @@ import com.dev.codearenaapi.dto.submission.SubmissionResponse;
 import com.dev.codearenaapi.dto.submission.SubmissionSummarySlice;
 import com.dev.codearenaapi.dto.submission.TestCaseResultResponse;
 import com.dev.codearenaapi.mappers.SubmissionMapper;
+import com.dev.codearenacommon.dto.TestCaseResultView;
 import com.dev.codearenacommon.models.Submission;
-import com.dev.codearenacommon.models.TestCaseResult;
 import com.dev.codearenaapi.services.SubmissionService;
 import com.dev.codearenaapi.services.TestCaseService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,9 +40,9 @@ public class SubmissionController {
 
     @GetMapping("{id}/results")
     public ResponseEntity<List<TestCaseResultResponse>> getSubmissionResults(@PathVariable("id") Long id) {
-        List<TestCaseResult> results = testCaseService.getSubmissionResults(id);
+        List<TestCaseResultView> results = testCaseService.getSubmissionResults(id);
         List<TestCaseResultResponse> response = new ArrayList<>();
-        for  (TestCaseResult result : results) {
+        for  (TestCaseResultView result : results) {
             response.add(SubmissionMapper.toTestCaseResultResponse(result));
         }
         return ResponseEntity.ok(response);

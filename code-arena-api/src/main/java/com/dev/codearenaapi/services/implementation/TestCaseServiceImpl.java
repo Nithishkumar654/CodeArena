@@ -1,9 +1,9 @@
 package com.dev.codearenaapi.services.implementation;
 
+import com.dev.codearenacommon.dto.TestCaseResultView;
 import com.dev.codearenacommon.exceptions.ResourceNotFoundException;
 import com.dev.codearenacommon.models.Problem;
 import com.dev.codearenacommon.models.TestCase;
-import com.dev.codearenacommon.models.TestCaseResult;
 import com.dev.codearenacommon.repositories.ProblemRepository;
 import com.dev.codearenacommon.repositories.TestCaseRepository;
 import com.dev.codearenacommon.repositories.TestCaseResultRepository;
@@ -49,9 +49,9 @@ public class TestCaseServiceImpl implements TestCaseService {
     }
 
     @Override
-    public List<TestCaseResult> getSubmissionResults(Long submissionId) {
+    public List<TestCaseResultView> getSubmissionResults(Long submissionId) {
         if (!submissionService.existsById(submissionId)) throw new ResourceNotFoundException("Submission Not Found");
-        return testCaseResultRepository.findBySubmission_IdOrderByTestCase_SeqNumberAsc(submissionId);
+        return testCaseResultRepository.findResultViewBySubmissionId(submissionId);
     }
 
     @Override
