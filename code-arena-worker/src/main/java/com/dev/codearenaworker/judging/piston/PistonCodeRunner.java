@@ -22,7 +22,8 @@ public class PistonCodeRunner implements CodeRunner {
                 request.runtimeVersion(),
                 List.of(file),
                 request.stdin(),
-                request.runTimeoutMs()
+                request.runTimeoutMs(),
+                request.runMemoryLimitBytes()
         );
         PistonExecuteResponse response = pistonClient.execute(pistonRequest);
         return new ExecutionResult(

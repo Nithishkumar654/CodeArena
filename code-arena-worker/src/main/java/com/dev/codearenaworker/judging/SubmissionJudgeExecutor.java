@@ -54,8 +54,10 @@ public class SubmissionJudgeExecutor {
                                       .memoryUsageBytes(result.memoryUsageBytes())
                                       .build());
 
-            if (result.verdict() == Verdict.COMPILATION_ERROR) {
-                compilationOutput = result.compilationOutput();
+            if (result.verdict() != Verdict.ACCEPTED) {
+                if (result.verdict() == Verdict.COMPILATION_ERROR) {
+                    compilationOutput = result.compilationOutput();
+                }
                 break;
             }
         }

@@ -16,6 +16,7 @@ public class JudgingService {
     public JudgeResult judgeTestCase(Submission submission,
                                      TestCase testcase) {
         LanguageSpec spec = registry.getRequired(submission.getLanguage());
+        long memoryLimitBytes = submission.getProblem().getMemoryLimitMb() * 1024L * 1024L;
         var request = new ExecutionRequest(
                 spec.runtimeLanguage(),
                 spec.runtimeVersion(),
@@ -23,10 +24,11 @@ public class JudgingService {
                 submission.getSourceCode(),
                 testcase.getInput(),
                 submission.getProblem()
-                          .getTimeLimitMs()
+                          .getTimeLimitMs(),
+                memoryLimitBytes
         );
 
         ExecutionResult result = codeRunner.execute(request);
-        return ExecutionJudge.judge(testcase.getExpectedOutput(), result);
+        return ExecutionJudge.judge(testcase.getExpectedOutput(), result, memoryLimitBytes);
     }
 }

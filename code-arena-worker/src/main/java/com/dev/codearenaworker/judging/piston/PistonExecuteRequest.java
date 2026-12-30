@@ -8,7 +8,8 @@ public record PistonExecuteRequest(
         String version,
         List<SourceFile> files,
         String stdin,
-        @JsonProperty("run_timeout") Integer runTimeoutMs
+        @JsonProperty("run_timeout") Integer runTimeoutMs,
+        @JsonProperty("run_memory_limit") Long runMemoryLimitBytes
 ) {
     public record SourceFile(String name, String content) {}
 }

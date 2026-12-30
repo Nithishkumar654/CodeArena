@@ -37,4 +37,18 @@ class ExecutionJudgeTest {
         assertEquals(Verdict.COMPILATION_ERROR, judge.verdict());
         assertEquals("syntax error", judge.compilationOutput());
     }
+
+    @Test
+    void returnsMemoryLimitExceededWhenKilledAtConfiguredLimit() {
+        var run = new ExecutionResult.StageResult(137, "", "Killed", null, "RE", "Exited with error status 137", 194L, 82L, 67_108_000L);
+        JudgeResult judge = ExecutionJudge.judge("5", new ExecutionResult(null, run), 67_108_864L);
+        assertEquals(Verdict.MEMORY_LIMIT_EXCEEDED, judge.verdict());
+    }
+
+    @Test
+    void returnsRuntimeErrorWhenKilledWellBelowMemoryLimit() {
+        var run = new ExecutionResult.StageResult(137, "", "Killed", null, "RE", "Exited with error status 137", 50L, 20L, 10_000_000L);
+        JudgeResult judge = ExecutionJudge.judge("5", new ExecutionResult(null, run), 67_108_864L);
+        assertEquals(Verdict.RUNTIME_ERROR, judge.verdict());
+    }
 }

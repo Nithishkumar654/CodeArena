@@ -18,7 +18,8 @@ class PistonExecuteRequestTest {
                 "3.12.0",
                 List.of(file),
                 "-3 8\n",
-                2000
+                2000,
+                256L * 1024 * 1024
         );
 
         JsonMapper mapper = JsonMapper.builder()
@@ -33,7 +34,8 @@ class PistonExecuteRequestTest {
                     {"name": "main.py", "content": "print(input())"}
                   ],
                   "stdin": "-3 8\\n",
-                  "run_timeout": 2000
+                  "run_timeout": 2000,
+                  "run_memory_limit": 268435456
                 }
                 """;
 

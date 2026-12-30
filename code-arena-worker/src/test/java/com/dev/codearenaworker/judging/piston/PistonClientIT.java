@@ -21,7 +21,8 @@ class PistonClientIT {
                 print(a + b)
                 """,
                 "-3 8\n",
-                2000
+                2000,
+                256L * 1024 * 1024
         );
 
         var result = runner.execute(request);

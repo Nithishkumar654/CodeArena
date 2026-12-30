@@ -6,5 +6,6 @@ public record ExecutionRequest(
         String fileName,
         String sourceCode,
         String stdin,
-        Integer runTimeoutMs
+        Integer runTimeoutMs,
+        Long runMemoryLimitBytes
 ) {}

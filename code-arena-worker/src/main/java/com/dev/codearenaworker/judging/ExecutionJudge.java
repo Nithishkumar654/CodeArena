@@ -11,6 +11,12 @@ public final class ExecutionJudge {
 
     public static JudgeResult judge(String expected,
                                     ExecutionResult result) {
+        return judge(expected, result, null);
+    }
+
+    public static JudgeResult judge(String expected,
+                                    ExecutionResult result,
+                                    Long memoryLimitBytes) {
         ExecutionResult.StageResult compile = result.compile();
         if (compile != null && (!Integer.valueOf(0)
                                         .equals(compile.code()) || compile.status() != null)) {
@@ -34,7 +40,8 @@ public final class ExecutionJudge {
                 "");
         Verdict verdict = mapRunVerdict(expected,
                 run,
-                stdout);
+                stdout,
+                memoryLimitBytes);
         return new JudgeResult(verdict,
                 stdout,
                 stderr,
@@ -45,13 +52,24 @@ public final class ExecutionJudge {
 
     private static Verdict mapRunVerdict(String expected,
                                          ExecutionResult.StageResult run,
-                                         String stdout) {
+                                         String stdout,
+                                         Long memoryLimitBytes) {
         String status = run.status();
         if ("TO".equals(status)) return Verdict.TIME_LIMIT_EXCEEDED;
         if ("OL".equals(status)) return Verdict.OUTPUT_LIMIT_EXCEEDED;
+        if (isMemoryLimitExceeded(run, memoryLimitBytes)) return Verdict.MEMORY_LIMIT_EXCEEDED;
         if ("RE".equals(status) || !Integer.valueOf(0).equals(run.code())) return Verdict.RUNTIME_ERROR;
-        return OutputJudge.compare(expected,
-                stdout);
+        return OutputJudge.compare(expected, stdout);
+    }
+
+    private static boolean isMemoryLimitExceeded(ExecutionResult.StageResult run,
+                                                 Long memoryLimitBytes) {
+        if (memoryLimitBytes == null || memoryLimitBytes <= 0 || run.memoryBytes() == null) {
+            return false;
+        }
+        boolean killed = Integer.valueOf(137).equals(run.code())
+                || "SIGKILL".equals(run.signal());
+        return killed && run.memoryBytes() >= (long) (memoryLimitBytes * 0.95);
     }
 
     private static String firstNonBlank(String... values) {
