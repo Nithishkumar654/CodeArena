@@ -18,7 +18,7 @@ import java.util.Map;
 
 @Slf4j
 @RestControllerAdvice
-public class GlobalExceptionHandler extends RuntimeException {
+public class GlobalExceptionHandler {
 
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ErrorResponse> handleDuplicateResource(DuplicateResourceException e) {
@@ -26,12 +26,12 @@ public class GlobalExceptionHandler extends RuntimeException {
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicateResource(ResourceNotFoundException e) {
+    public ResponseEntity<ErrorResponse> handleResourceNotFound(ResourceNotFoundException e) {
         return buildResponse(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(InvalidRequestException.class)
-    public ResponseEntity<ErrorResponse> handleDuplicateResource(InvalidRequestException e) {
+    public ResponseEntity<ErrorResponse> handleInvalidRequest(InvalidRequestException e) {
         return buildResponse(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
@@ -52,16 +52,16 @@ public class GlobalExceptionHandler extends RuntimeException {
         return buildResponse(HttpStatus.BAD_REQUEST, "Malformed or Invalid request body");
     }
 
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException e) {
+        log.debug("Authentication failed: invalid credentials");
+        return buildResponse(HttpStatus.UNAUTHORIZED, "Invalid username or password");
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception e) {
         log.error("Unexpected Server Error", e);
         return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred");
-    }
-
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ErrorResponse> handleException(BadCredentialsException e) {
-        log.error("Unexpected Server Error", e);
-        return buildResponse(HttpStatus.UNAUTHORIZED, "Invalid username or password");
     }
 
     private ResponseEntity<ErrorResponse> buildResponse(HttpStatus status, String message) {
